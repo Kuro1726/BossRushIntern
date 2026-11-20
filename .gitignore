@@ -30,9 +30,3 @@
 *.keystore
 *.jks
 
-# Private source documents and local continuation notes
-/docs/References/
-/docs/GDD.txt
-/docs/SessionState.md
-*.docx
-*.drawio
