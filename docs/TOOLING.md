@@ -26,6 +26,8 @@ sprite-stacking creates fake 3D from pixel art; not installed because this GDD u
 
 ## Testing
 
+If the executable accepts mouse input but the Editor does not, use `Boss Rush/Diagnostics/Record Input Devices`. A report with no devices and mouse NONE indicates the current Editor did not initialize the new Input System backend. Changing Active Input Handling requires an Editor restart, not just a script reload. Stop Play mode and use `Boss Rush/Diagnostics/Restart Editor For Input`; it refuses to restart over unsaved scene edits. The restarted Editor opens Game view. Native mouse presence and actual mouse-event routing are covered by PlayMode regression tests.
+
 EditMode tests cover crit boundaries, sacrifice XP, multi-level XP remainder, imported data and stage scaling, and corrupt-save backup recovery. PlayMode tests cover actual pooled squad combat, timer loss, and battle restart. Tests use isolated temporary save directories. `BOSSRUSH_SAVE_DIRECTORY` can also select an isolated save location during development.
 
 Firebase cloud save and login require a real Firebase project and remain explicitly unconfigured. The settings screen must state that rather than simulate successful authentication.

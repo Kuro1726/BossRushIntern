@@ -46,7 +46,10 @@ namespace BossRush.Editor {
             PlayerSettings.resizableWindow = true;
             // New Input System only; set through serialized settings for Unity-version compatibility.
             var settings = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
-            settings.FindProperty("activeInputHandler").intValue = 1; settings.ApplyModifiedPropertiesWithoutUndo();
+            var inputHandler = settings.FindProperty("activeInputHandler");
+            bool requiresInputRestart = inputHandler.intValue != 1;
+            inputHandler.intValue = 1; settings.ApplyModifiedPropertiesWithoutUndo();
+            if (requiresInputRestart) Debug.LogWarning("Active Input Handling changed. Restart Unity before playing in the Editor (Boss Rush/Diagnostics/Restart Editor For Input).");
             AssetDatabase.SaveAssets();
             File.WriteAllText("../Tools/Local/content-built.txt", DateTime.UtcNow.ToString("O"));
         }

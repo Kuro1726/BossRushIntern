@@ -38,3 +38,7 @@
 /BossRushUnity/Assets/Screenshots/
 /BossRushUnity/Assets/Screenshots.meta
 
+# Preserve recovered scenes locally without publishing temporary backups.
+/BossRushUnity/Assets/_Recovery/
+/BossRushUnity/Assets/_Recovery.meta
+

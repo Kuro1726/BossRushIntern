@@ -8,6 +8,9 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using System.Collections.Generic;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace BossRush.Tests {
     public sealed class BattleFlowTests {
@@ -53,6 +56,50 @@ namespace BossRush.Tests {
             var leave = hud.transform.Find("LEAVE").GetComponent<Button>();
             ExecuteEvents.Execute(leave.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
             yield return null; Assert.IsFalse(app.Battle.Running);
+        }
+        [UnityTest] public IEnumerator MouseInputReachesPlayButtonThroughRaycastAndInputModule() {
+            var app = GameApp.Instance;
+            var home = UnityEngine.Object.FindObjectsByType<GameScreen>(FindObjectsSortMode.None)
+                .First(s => s.gameObject.activeInHierarchy && s.name.StartsWith("Home"));
+            var play = home.transform.Find("ENTER BATTLE").GetComponent<Button>();
+            Canvas.ForceUpdateCanvases();
+            var position = RectTransformUtility.WorldToScreenPoint(null, play.transform.position);
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = position }, hits);
+            Assert.IsTrue(hits.Count > 0 && hits[0].gameObject.GetComponentInParent<Button>() == play,
+                "The visible Play button must be reachable by the EventSystem raycast.");
+            var mouse = InputSystem.AddDevice<Mouse>("RegressionMouse");
+            var previousBackground = InputSystem.settings.backgroundBehavior;
+#if UNITY_EDITOR
+            var previousEditorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+#endif
+            try {
+                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+                InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = position });
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = position }.WithButton(MouseButton.Left));
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = position });
+                yield return null;
+                Assert.IsTrue(app.Battle.Running, "Mouse press/release must start combat through the input module, without invoking callbacks directly.");
+            } finally {
+                InputSystem.settings.backgroundBehavior = previousBackground;
+#if UNITY_EDITOR
+                InputSystem.settings.editorInputBehaviorInPlayMode = previousEditorInput;
+#endif
+                InputSystem.RemoveDevice(mouse);
+            }
+            app.Battle.Stop();
+        }
+        [Test] public void DesktopEditorHasNativeMouseDevice() {
+#if UNITY_EDITOR
+            if (Application.isBatchMode) Assert.Ignore("A headless runner need not have a native mouse.");
+            Assert.IsTrue(InputSystem.devices.Any(device => device is Mouse && device.native),
+                "Editor has no native mouse. Restart Unity after changing Active Input Handling; callback-only tests cannot detect this startup problem.");
+#endif
         }
         [UnityTearDown] public IEnumerator TearDown() {
             if (GameApp.Instance != null) UnityEngine.Object.Destroy(GameApp.Instance.gameObject);

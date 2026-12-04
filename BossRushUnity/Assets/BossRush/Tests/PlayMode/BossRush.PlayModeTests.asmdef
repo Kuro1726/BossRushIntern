@@ -1,1 +1,1 @@
-{"name":"BossRush.PlayModeTests","references":["BossRush.Runtime","Unity.ugui","ZBase.UnityScreenNavigator"],"optionalUnityReferences":["TestAssemblies"]}
+{"name":"BossRush.PlayModeTests","references":["BossRush.Runtime","Unity.ugui","Unity.InputSystem","ZBase.UnityScreenNavigator"],"optionalUnityReferences":["TestAssemblies"]}
