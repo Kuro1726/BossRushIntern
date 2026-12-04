@@ -1,0 +1,24 @@
+{
+  "name": "com.zbase.unityscreennavigator",
+  "displayName": "ZBase.UnityScreenNavigator",
+  "version": "1.5.15",
+  "unity": "2021.3",
+  "license": "MIT",
+  "author": {
+    "name": "Haruki Yano",
+    "url": "https://github.com/Haruma-K"
+  },
+  "type": "tool",
+  "description": "Library for screen transitions, transition animations, transition history stacking, and lifecycle management in Unity's uGUI.",
+  "samples": [
+    {
+      "displayName": "Examples",
+      "description": "A demo project shows how to use UnityScreenNavigator APIs.",
+      "path": "Samples~"
+    }
+  ],
+  "dependencies": {
+    "com.cysharp.unitask": "2.3.3"
+  },
+  "_fingerprint": "23f1be618b13d740ba478ae127d5bac60c5b0272"
+}

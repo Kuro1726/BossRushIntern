@@ -1,0 +1,1 @@
+{"name":"BossRush.Editor","references":["BossRush.Runtime","MCPForUnity.Editor","Unity.Newtonsoft.Json","Unity.ugui","Unity.InputSystem","UniTask","ZBase.UnityScreenNavigator"],"includePlatforms":["Editor"]}

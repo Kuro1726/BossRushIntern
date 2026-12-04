@@ -30,3 +30,11 @@
 *.keystore
 *.jks
 
+
+/Tools/Local/
+/Artifacts/
+
+
+/BossRushUnity/Assets/Screenshots/
+/BossRushUnity/Assets/Screenshots.meta
+

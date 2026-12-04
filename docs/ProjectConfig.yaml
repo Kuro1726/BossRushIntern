@@ -1,0 +1,15 @@
+project_name: BossRushIntern
+unity_version: 6000.3.14f1
+unity_project: BossRushUnity
+target: Windows x64
+orientation: landscape
+reference_resolution: [1600, 900]
+render_pipeline: Built-in
+ui_system: UGUI with ZBase.UnityScreenNavigator
+input: New Input System
+async: UniTask for required ZBase packages
+save: local JSON, Firebase pending real project configuration
+repository_visibility: private
+excluded_tools: [Claude-Code-Game-Studios]
+graphics: Unity 3D primitives only
+priority: gameplay before visual polish

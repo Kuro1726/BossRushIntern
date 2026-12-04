@@ -1,0 +1,14 @@
+{
+  "name": "com.zbase.foundation.pooling",
+  "displayName": "ZBase.Foundation.Pooling",
+  "version": "2.3.1",
+  "unity": "2021.3",
+  "documentationUrl": "https://github.com/Zitga-Tech/ZBase.Foundation.Pooling/blob/main/README.md",
+  "dependencies": {
+    "org.nuget.system.runtime.compilerservices.unsafe": "6.0.0",
+    "com.cysharp.unitask": "2.3.3",
+    "com.zbase.collections.pooled": "2.8.1"
+  },
+  "type": "library",
+  "_fingerprint": "e92bb4b3bdbe8f5f8b6a35260a52d7dd1502e2b7"
+}

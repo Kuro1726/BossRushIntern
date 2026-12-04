@@ -1,0 +1,7 @@
+id,interval,duration,value
+attack_speed,8,8,2
+silence,8,5,1
+move_speed,8,8,2
+buff_lifetime,0,12,0
+recruit,0,0,100
+victory_reward,0,0,120
