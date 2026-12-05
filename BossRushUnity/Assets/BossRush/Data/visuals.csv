@@ -1,0 +1,4 @@
+id,prefab,shape,color
+0,Battle/BossCube,Cube,DE665B
+1,Battle/BossOrb,Sphere,9670E4
+2,Battle/BossGolem,Cylinder,4FADAA

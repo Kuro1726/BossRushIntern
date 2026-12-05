@@ -1,0 +1,6 @@
+{
+  "projectId": "bossrushintern",
+  "apiKey": "FIREBASE_WEB_API_KEY",
+  "googleDesktopClientId": "DESKTOP_OAUTH_CLIENT_ID",
+  "googleDesktopClientSecret": "DESKTOP_OAUTH_CLIENT_SECRET"
+}

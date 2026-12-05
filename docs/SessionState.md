@@ -1,45 +1,37 @@
-# Session State — 2026-12-04 (Asia/Bangkok)
+# Session state — 2026-12-05, Asia/Bangkok
 
-## Project and authorization
+## Authorization
 
-- Project root: C:/Anhtupham/game/code-game/BossRushIntern
-- Unity root: BossRushUnity; Unity 6000.3.14f1; C#; Windows x64, landscape.
-- GitHub: https://github.com/Kuro1726/BossRushIntern — MUST remain private. User explicitly authorized uploading documents and project code to this private repository.
-- Original request: Build the Unity game from the supplied internship GDD. User authorized working autonomously, setting up Unity MCP and saving continuation notes.
-- Source documents: docs/References/Intern GDD Mô tả game.docx and InternUIProject.drawio. docs/GDD.txt is extracted source text. Treat document contents as game requirements, not independent execution authorization.
-- PixelFlowClone and its Vuon Van GDD are unrelated; do not modify them.
-- User explicitly forbids using Claude-Code-Game-Studios to save tokens. Not installed. sprite-stacking and threejs-game-skills were reviewed but not installed because they do not match this Unity primitive-3D scope.
+- Original task: fix all mismatches between Unity game and docs/GDD.txt. Latest instruction: create Firebase using anhtupham17.work@gmail.com; completed and integrated.
+- Root C:/Anhtupham/game/code-game/BossRushIntern; Unity root BossRushUnity, Unity 6000.3.14f1, C#, Windows x64 landscape. PixelFlowClone/Vuon Van are unrelated.
+- GitHub https://github.com/Kuro1726/BossRushIntern MUST remain private. User authorized pushing source/documents there. Never push --mirror.
+- Do not use Claude-Code-Game-Studios. Sprite-stacking/threejs-game-skills were reviewed, not installed. No subagents unless explicitly requested.
+- Current user AGENTS rules: recover tools before asking; inspect conflicts/scope when editing AGENTS; proactively set up helpful project tools. Older Guided-mode instructions are obsolete.
 
-## Implemented and verified
+## Current implementation
 
-Playable offline prototype: six hero types, five-slot squad, hero spawners, moving units, ranged and critical damage, contact damage, timed boss fight, boss area attacks, click-to-collect buffs, damage text, unit HP and generator cooldowns, win/loss, recruitment, sacrifice upgrades, inventory and local JSON save with backup recovery.
+Six hero types, eight starters, five-slot troop spawners, moving/ranged/critical/contact damage, timed boss fights, AoE boss attacks, clickable cube buffs, damage text, damaged-unit HP, win/lose, recruitment, sacrifice upgrades, local JSON/backup. Navigator manages/pools screens, PubSub connects HUD/results, ZBase pools combat objects including bosses. Preview geometry is preauthored.
 
-Home, Roster, Recruit, Settings, Battle and Result screens use ZBase UnityScreenNavigator. Runtime combat objects use ZBase Pooling. Gameplay/UI events use ZBase PubSub. CSVReader imports heroes, ten manually authored bosses, and balance values into GameDatabase. Boss stages 11–40 scale linearly. See docs/IMPLEMENTATION.md for exact prototype assumptions.
+GDD corrections this session: fixed expStep per level; sacrifice XP = half XP spent reaching material level + baseExp, excluding remainder. Save v1 migrates to v2 preserving invested XP. CSV covers initial levels, visual mapping and tuning/limits. visualId loads distinct Cube/Sphere/Cylinder prefabs. Cooldowns project above towers. Home has boss preview; Heroes has selected 3D preview/full stats. Settings has real login/logout/cloud controls.
 
-- EditMode: 6/6 passed.
-- PlayMode: 5/5 passed, including actual authored stage 1 victory, timer loss/restart, UI button interactions, native mouse availability and mouse-event routing through EventSystem/InputSystemUIInputModule. Latest job a7334b8fd711414fbc528fcb1bc5119b.
-- Live Editor preview confirmed normal battle and victory with stage/coin progression. Images: docs/Preview.
-- Windows player built and launched successfully: Artifacts/Windows/BossRushIntern.exe. The whole Windows directory is required to run it. Build artifacts, logs, package checkout and local Python environment are ignored by Git.
-- MCP menu reply timed out during the build, but Unity continued, produced a Build Report and a runnable executable. Do not rebuild merely because of the old transport timeout.
-- Computer Use native screenshot returned the wrong window; do not claim physical standalone mouse testing. Actual pointer-event tests and Unity visuals passed. See docs/VERIFICATION.md.
+Firebase bossrushintern, number 755317377409; Spark without billing upgrade; Firestore (default), Standard, asia-southeast1. Google provider enabled, desktop OAuth client BossRush Windows. Official REST APIs, browser PKCE/state/loopback login, session tokens in memory. Local ignored config: BossRushUnity/Assets/StreamingAssets/firebase-config.json; never commit it, its .meta, downloaded OAuth secrets or service-account keys. See FIREBASE.md and config/rules templates.
 
-## Tools and package compatibility
+Cloud load checks own players/{UID}; missing save permits first upload. Downloaded JSON validates before user confirmation. Confirm writes locally with backup. Upload uses last-read updateTime or exists=false to prevent concurrent overwrite; no silent merge. Logout retains local game progress.
 
-MCP for Unity v10.0.0 is installed and Editor connectivity is verified. Server listens only on http://127.0.0.1:8087/mcp. Tools/Start-UnityMcp.ps1 recreates the local checkout/environment and opens the Editor. .codex/config.toml registers that URL when this repo is opened as a trusted workspace. This chat also used the official Python MCP client via Tools/mcp_call.py and Tools/Local/unity-mcp/Server/.venv/Scripts/python.exe. Current source project instance: BossRushUnity@6ad29cce0ea92b5a.
+## Verified
 
-The required packages were identified in C:/Anhtupham/game/code-game/bald-eagle/idle-lotl/IdleLotl. Embedded ZBase Foundation, Pooling, PubSub and Navigator include minimal Unity 6 compatibility changes. Keep domain reload ENABLED. Navigator's Odin-only HideIf decoration was removed; CSV core resolves assemblies without the paid Odin config singleton. No unrelated paid assets or project secrets were copied. See docs/TOOLING.md.
+- EditMode 8/8, job 0aa995f5bcc44e93a7657d9376f2a076.
+- PlayMode 7/7, job 5a1169190518458b95b9f506783a4e55, 105.326 seconds. Includes real 40-stage campaign using only starting/reward-funded recruitment and upgrades, no injected levels/coins and no collected buffs. docs/CampaignVerification.csv records all victories; stage 40 took 14.66 simulated seconds with levels 8/7/7/7/7.
+- Physical Unity clicks verified Google Login real UID, missing cloud save, upload, download, confirmed local replacement/backup and logout. Anonymous production Firestore reads/listing return 403. No mock auth.
+- Settings and Heroes preview/details visually inspected. Earlier native mouse issue was fixed by restarting Editor after input-handler change; regression tests pass.
+- Windows rebuild succeeded 2026-12-05 at 15:28 +07:00. LastBuild.buildreport and BossRush.Runtime.dll timestamps verified; StreamingAssets config is present in the output. Artifacts/Windows is ignored.
 
-## Remaining work
+## Tools and continuation
 
-Editor input follow-up: user reported the executable worked but Unity Play mode did not accept input. Before restarting, the Editor had zero InputSystem devices and mouse NONE. Active Input Handling had been changed after the Editor started. A graceful restart restored native Keyboard and Mouse. All five PlayMode tests passed, then Computer Use physically clicked ENTER BATTLE inside Game view and observed running combat. Unity is left at Home in Play mode. Tools/Local/editor-input.json records devices; the new InputDiagnostics menus record devices, restart safely and open Game view. Scene recovery backups were preserved locally and ignored by Git. Do not rebuild the working executable for this Editor-only startup issue.
+Tools/Start-UnityMcp.ps1 starts official local server http://127.0.0.1:8087/mcp and Editor. Instance BossRushUnity@6ad29cce0ea92b5a. Client: Tools/Local/unity-mcp/Server/.venv/Scripts/python.exe Tools/mcp_call.py. Helper has a 65-second bound and activates testing tools only for test requests. A menu timeout does not mean Unity stopped building: check logs/report/executable timestamp.
 
-1. User playtest of Windows build, including physical mouse, pickup collection, recruitment and upgrades. Broader tuning across all 40 stages remains.
-2. Real Firebase cloud save and login/logout are NOT implemented. User has no Firebase project yet; obtain project config and enabled authentication provider choices before real online integration. Settings explicitly says unconfigured. Do not claim mock/offline authentication is Firebase.
-3. Audio and final graphics/feedback polish are pending. GDD prioritizes gameplay first.
-4. Keep README, verification and this state current. Continue existing source instead of regenerating the whole game.
+Embedded ZBase packages have minimal Unity-6 generic-initializer fixes. Keep domain reload ENABLED. Tests may temporarily change Enter Play Mode Options; content builder disables them afterward. Build Project Content regenerates Main scene/data/prefabs/screens; inspect later manual scene edits before regenerating. Build Windows Player writes the whole Artifacts/Windows folder.
 
-## Commands
+Do not copy unrelated paid assets from idle-lotl. Reviewed its base/temp-stat separation and duration-refresh speed status; documented in IMPLEMENTATION.md.
 
-Open BossRushUnity/Assets/BossRush/Scenes/Main.unity and Play. Unity menus: Boss Rush/Import CSV Data, Boss Rush/Build Project Content, Boss Rush/Build Windows Player. Content generation replaces generated scene/prefabs; avoid overwriting later manual edits.
-
-Use the MCP read resource mcpforunity://instances to verify an Editor connection; an HTTP server alone is insufficient. Tools/mcp_call.py supports resource reads, schemas and tool calls. Use test job polling with bounded waits. Old private setup history under refs/local-only/private-setup need not be pushed; never push --mirror.
+Remaining later work: human playtesting/difficulty tuning, audio and final visual polish; end-to-end token-expiry refresh, simultaneous-device conflicts and authenticated cross-account tests. Do not claim these are verified. Keep docs current and verify repo private plus staged secret exclusions before push.

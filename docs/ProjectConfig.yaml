@@ -8,7 +8,10 @@ render_pipeline: Built-in
 ui_system: UGUI with ZBase.UnityScreenNavigator
 input: New Input System
 async: UniTask for required ZBase packages
-save: local JSON, Firebase pending real project configuration
+save: local JSON with backup, Firebase Auth and Firestore REST
+firebase_project: bossrushintern
+firebase_region: asia-southeast1
+firebase_plan: Spark
 repository_visibility: private
 excluded_tools: [Claude-Code-Game-Studios]
 graphics: Unity 3D primitives only

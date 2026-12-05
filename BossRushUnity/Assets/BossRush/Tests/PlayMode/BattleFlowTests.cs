@@ -40,6 +40,51 @@ namespace BossRush.Tests {
             app.Battle.Begin(new BossDefinition { health = 9000, attackSpeed = 1, requireDefeatTime = 10 }, Array.Empty<HeroInstance>());
             Assert.IsTrue(app.Battle.Running); Assert.AreEqual(9000, app.Battle.BossHp); app.Battle.Stop();
         }
+        [UnityTest] public IEnumerator BossVisualChangesByIdAndCooldownTracksTower() {
+            var app = GameApp.Instance;
+            app.Open("Battle"); yield return null;
+            var squad = app.State.equipped.Select(id => app.State.heroes.First(h => h.uid == id)).ToArray();
+            var definition = app.Database.Boss(1); definition.visualId = 1;
+            app.Battle.Begin(definition, squad); yield return null;
+            Assert.AreEqual(1, app.Battle.ActiveVisualId);
+            var hud = UnityEngine.Object.FindObjectsByType<GameScreen>(FindObjectsSortMode.None).First(s => s.gameObject.activeInHierarchy && s.name.StartsWith("Battle"));
+            var tower = hud.transform.Find("Cooldown 0") as RectTransform;
+            Vector2 actual = RectTransformUtility.WorldToScreenPoint(null, tower.position);
+            Assert.Less(Vector2.Distance(actual, app.Battle.TowerScreenPosition(0)), 2);
+            app.Battle.Stop(); definition.visualId = 2;
+            app.Battle.Begin(definition, squad); Assert.AreEqual(2, app.Battle.ActiveVisualId);
+            app.Battle.Stop(); Assert.AreEqual(-1, app.Battle.ActiveVisualId);
+        }
+        [UnityTest] public IEnumerator CampaignCanProgressThroughAllFortyStagesUsingEarnedUpgrades() {
+            var app = GameApp.Instance;
+            float previousScale = Time.timeScale;
+            var previousRandom = UnityEngine.Random.state;
+            var report = new System.Text.StringBuilder("stage,hero_levels,elapsed_seconds,result\n");
+            try {
+                Time.timeScale = 6; UnityEngine.Random.InitState(1726);
+                for (int stage = 1; stage <= app.Database.Int("stage_count"); stage++) {
+                    while (app.State.coins >= app.Database.Int("recruit")) app.Recruit();
+                    foreach (var material in app.State.heroes.Where(h => !app.State.equipped.Contains(h.uid)).ToArray()) {
+                        var target = app.State.heroes.Where(h => app.State.equipped.Contains(h.uid))
+                            .OrderBy(h => h.level + h.xp / (float)app.Database.Hero(h.heroId).expStep).First();
+                        Assert.IsTrue(app.Upgrade(target.uid, material.uid));
+                    }
+                    Assert.AreEqual(stage, app.State.stage);
+                    app.Open("Battle"); yield return null;
+                    var squad = app.State.equipped.Select(id => app.State.heroes.First(h => h.uid == id)).ToArray();
+                    var boss = app.Database.Boss(stage); app.Battle.Begin(boss, squad);
+                    float deadline = Time.realtimeSinceStartup + 40;
+                    while (app.Battle.Running && Time.realtimeSinceStartup < deadline) yield return null;
+                    report.AppendLine($"{stage},{string.Join("/", squad.Select(h => h.level))},{boss.requireDefeatTime - app.Battle.Remaining:0.00},{app.LastWon}");
+                    Assert.IsFalse(app.Battle.Running, "Stage " + stage + " stalled.");
+                    Assert.IsTrue(app.LastWon, "Campaign stuck at stage " + stage + ".\n" + report);
+                    app.Battle.Stop(); yield return null;
+                }
+            } finally {
+                Time.timeScale = previousScale; UnityEngine.Random.state = previousRandom;
+                File.WriteAllText(Path.Combine(Application.temporaryCachePath, "BossRushCampaign.csv"), report.ToString());
+            }
+        }
         [UnityTest] public IEnumerator SquadAndBattleButtonsOperateThroughNavigatorScreens() {
             var app = GameApp.Instance;
             app.Open("Roster"); yield return null;

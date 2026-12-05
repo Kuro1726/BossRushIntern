@@ -9,7 +9,9 @@ async def main():
     async with streamablehttp_client('http://127.0.0.1:8087/mcp') as (read, write, _):
         async with ClientSession(read, write) as session:
             await session.initialize()
-            await session.call_tool('manage_tools', {'action':'activate', 'group':'testing'})
+            if len(sys.argv) > 1 and (sys.argv[1] in ('run_tests', 'get_test_job') or
+                    (sys.argv[1] == 'schema' and any(x in sys.argv for x in ('run_tests', 'get_test_job')))):
+                await session.call_tool('manage_tools', {'action':'activate', 'group':'testing'})
             if len(sys.argv) == 1:
                 result = await session.list_tools()
                 print(json.dumps([t.name for t in result.tools]))
@@ -38,4 +40,7 @@ async def main():
                             except json.JSONDecodeError: print(value)
                 else: print(result.model_dump_json(indent=2))
 
-asyncio.run(main())
+async def bounded_main():
+    await asyncio.wait_for(main(), timeout=65)
+
+asyncio.run(bounded_main())

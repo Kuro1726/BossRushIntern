@@ -25,6 +25,7 @@ MonoBehaviour:
     killDamage: 35
     baseExp: 40
     expStep: 60
+    level: 1
   - id: ranger
     name: Ranger
     color: 7BB4FF
@@ -37,6 +38,7 @@ MonoBehaviour:
     killDamage: 22
     baseExp: 40
     expStep: 60
+    level: 1
   - id: ember
     name: Ember
     color: FF946D
@@ -49,6 +51,7 @@ MonoBehaviour:
     killDamage: 45
     baseExp: 45
     expStep: 70
+    level: 1
   - id: bulwark
     name: Bulwark
     color: D4B3FF
@@ -61,6 +64,7 @@ MonoBehaviour:
     killDamage: 75
     baseExp: 45
     expStep: 70
+    level: 1
   - id: spark
     name: Spark
     color: FFE293
@@ -73,6 +77,7 @@ MonoBehaviour:
     killDamage: 18
     baseExp: 40
     expStep: 60
+    level: 1
   - id: scout
     name: Scout
     color: 9CE58C
@@ -85,6 +90,7 @@ MonoBehaviour:
     killDamage: 30
     baseExp: 40
     expStep: 60
+    level: 1
   bosses:
   - stage: 1
     visualId: 0
@@ -191,3 +197,140 @@ MonoBehaviour:
     interval: 0
     duration: 0
     value: 120
+  - id: stage_count
+    interval: 0
+    duration: 0
+    value: 40
+  - id: max_squad
+    interval: 0
+    duration: 0
+    value: 5
+  - id: max_level
+    interval: 0
+    duration: 0
+    value: 100
+  - id: inventory_limit
+    interval: 0
+    duration: 0
+    value: 200
+  - id: starter_coins
+    interval: 0
+    duration: 0
+    value: 300
+  - id: starter_heroes
+    interval: 0
+    duration: 0
+    value: 8
+  - id: unit_limit
+    interval: 0
+    duration: 0
+    value: 180
+  - id: shot_limit
+    interval: 0
+    duration: 0
+    value: 250
+  - id: damage_limit
+    interval: 0
+    duration: 0
+    value: 140
+  - id: buff_limit
+    interval: 0
+    duration: 0
+    value: 3
+  - id: warm_units
+    interval: 0
+    duration: 0
+    value: 90
+  - id: warm_shots
+    interval: 0
+    duration: 0
+    value: 160
+  - id: warm_damage
+    interval: 0
+    duration: 0
+    value: 120
+  - id: warm_buffs
+    interval: 0
+    duration: 0
+    value: 6
+  - id: warm_bosses
+    interval: 0
+    duration: 0
+    value: 1
+  - id: boss_attack_radius
+    interval: 0
+    duration: 0
+    value: 5
+  - id: contact_radius
+    interval: 0
+    duration: 0
+    value: 1.55
+  - id: projectile_hit_radius
+    interval: 0
+    duration: 0
+    value: 1.1
+  - id: projectile_speed
+    interval: 0
+    duration: 0
+    value: 14
+  - id: initial_shot_delay
+    interval: 0
+    duration: 0
+    value: 0.2
+  - id: spawn_jitter
+    interval: 0
+    duration: 0
+    value: 0.3
+  - id: buff_min_x
+    interval: 0
+    duration: 0
+    value: -5
+  - id: buff_max_x
+    interval: 0
+    duration: 0
+    value: 5
+  - id: buff_min_z
+    interval: 0
+    duration: 0
+    value: -2
+  - id: buff_max_z
+    interval: 0
+    duration: 0
+    value: 3
+  - id: buff_height
+    interval: 0
+    duration: 0
+    value: 0.65
+  - id: buff_rotation
+    interval: 0
+    duration: 0
+    value: 65
+  - id: damage_lifetime
+    interval: 0
+    duration: 0
+    value: 0.8
+  - id: damage_float_speed
+    interval: 0
+    duration: 0
+    value: 1.3
+  - id: snapshot_interval
+    interval: 0
+    duration: 0
+    value: 0.1
+  - id: target_fps
+    interval: 0
+    duration: 0
+    value: 60
+  visuals:
+  - id: 0
+    prefab: Battle/BossCube
+    shape: Cube
+    color: DE665B
+  - id: 1
+    prefab: Battle/BossOrb
+    shape: Sphere
+    color: 9670E4
+  - id: 2
+    prefab: Battle/BossGolem
+    shape: Cylinder
+    color: 4FADAA

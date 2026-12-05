@@ -1,1 +1,1 @@
-{"name":"BossRush.Runtime","references":["Unity.ugui","Unity.InputSystem","UniTask","ZBase.Foundation.Pooling","ZBase.Foundation.PubSub","ZBase.UnityScreenNavigator"]}
+{"name":"BossRush.Runtime","references":["Unity.ugui","Unity.InputSystem","UniTask","Unity.Newtonsoft.Json","ZBase.Foundation.Pooling","ZBase.Foundation.PubSub","ZBase.UnityScreenNavigator"]}

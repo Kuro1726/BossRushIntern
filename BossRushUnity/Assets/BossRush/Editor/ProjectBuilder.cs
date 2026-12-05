@@ -28,6 +28,10 @@ namespace BossRush.Editor {
         public static void PreviewHome() {
             if (EditorApplication.isPlaying && GameApp.Instance != null) GameApp.Instance.GoHome();
         }
+        [MenuItem("Boss Rush/Preview/Settings")]
+        public static void PreviewSettings() {
+            if (EditorApplication.isPlaying && GameApp.Instance != null && GameApp.Instance.Ready) GameApp.Instance.Open("Settings");
+        }
         [MenuItem("Boss Rush/Build Project Content")]
         public static void BuildContent() {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play mode before generating content.");
@@ -37,6 +41,11 @@ namespace BossRush.Editor {
             Directory.CreateDirectory(Root + "Scenes");
             AssetDatabase.Refresh();
             ImportData(); BuildPrefabs();
+            string previewPath = Root + "Resources/Preview.renderTexture";
+            if (!AssetDatabase.LoadAssetAtPath<RenderTexture>(previewPath)) {
+                var texture = new RenderTexture(512, 512, 24) { name = "Preview", antiAliasing = 4 };
+                AssetDatabase.CreateAsset(texture, previewPath);
+            }
             foreach (string kind in new[] { "Home", "Roster", "Recruit", "Settings", "Battle", "Result" }) BuildScreen(kind);
             BuildScene();
             PlayerSettings.companyName = "Kuro1726";
@@ -64,6 +73,8 @@ namespace BossRush.Editor {
             db.heroes = (HeroDefinition[])Reader.Deserialize(typeof(HeroDefinition), File.ReadAllText(Root + "Data/heroes.csv"));
             db.bosses = (BossDefinition[])Reader.Deserialize(typeof(BossDefinition), File.ReadAllText(Root + "Data/bosses.csv"));
             db.balance = (BalanceDefinition[])Reader.Deserialize(typeof(BalanceDefinition), File.ReadAllText(Root + "Data/balance.csv"));
+            db.visuals = (BossVisualDefinition[])Reader.Deserialize(typeof(BossVisualDefinition), File.ReadAllText(Root + "Data/visuals.csv"));
+            db.RebuildLookups();
             if (db.heroes.Length != 6 || db.bosses.Length != 10) throw new InvalidDataException("Unexpected CSV data size.");
             EditorUtility.SetDirty(db);
         }
@@ -101,6 +112,13 @@ namespace BossRush.Editor {
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); text.fontSize = 48; text.characterSize = .065f;
             text.anchor = TextAnchor.MiddleCenter; damage.GetComponent<MeshRenderer>().sharedMaterial = text.font.material;
             PrefabUtility.SaveAsPrefabAsset(damage, Root + "Resources/Battle/Damage.prefab"); UnityEngine.Object.DestroyImmediate(damage);
+            foreach (var visual in AssetDatabase.LoadAssetAtPath<GameDatabase>(Root + "Resources/GameDatabase.asset").visuals) {
+                if (!Enum.TryParse<PrimitiveType>(visual.shape, out var shape)) throw new InvalidDataException("Unknown boss shape " + visual.shape);
+                ColorUtility.TryParseHtmlString("#" + visual.color, out var color);
+                var boss = Shape(shape, "Boss visual " + visual.id, Vector3.zero, Vector3.one * 2.4f, Material("Boss" + visual.id, color));
+                Shape(PrimitiveType.Cube, "Crown", new Vector3(0, .6f, 0), new Vector3(.4f, .2f, .4f), gold, boss.transform);
+                PrefabUtility.SaveAsPrefabAsset(boss, Root + "Resources/" + visual.prefab + ".prefab"); UnityEngine.Object.DestroyImmediate(boss);
+            }
         }
         private static RectTransform Rect(string name, Transform parent, float x, float y, float width, float height) {
             var go = new GameObject(name, typeof(RectTransform)); var rect = go.GetComponent<RectTransform>();
@@ -127,6 +145,10 @@ namespace BossRush.Editor {
             var fill = Panel("Fill", back.transform, 0, 0, width, height, Gold);
             fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillAmount = 1; return fill;
         }
+        private static void PreviewImage(Transform parent, float x, float y, float width, float height) {
+            var image = Rect("3D Preview", parent, x, y, width, height).gameObject.AddComponent<RawImage>();
+            image.texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(Root + "Resources/Preview.renderTexture"); image.raycastTarget = false;
+        }
         private static void BuildScreen(string kind) {
             var root = new GameObject(kind, typeof(RectTransform), typeof(CanvasGroup), typeof(GameScreen));
             var rootRect = root.GetComponent<RectTransform>(); rootRect.sizeDelta = new Vector2(1600, 900);
@@ -140,7 +162,8 @@ namespace BossRush.Editor {
             }
             switch (kind) {
                 case "Home":
-                    Label("Title", "BREAK THE\nSIEGE.", root.transform, 0, 180, 1000, 200, 76);
+                    Label("Title", "BREAK THE\nSIEGE.", root.transform, -300, 195, 700, 200, 66);
+                    PreviewImage(root.transform, 400, 190, 300, 300);
                     labels.Add(Label("Stage", "", root.transform, 0, 40, 1000, 50, 27, Gold));
                     labels.Add(Label("Status", "", root.transform, 0, -30, 1200, 55, 24));
                     for (int i = 0; i < 5; i++) {
@@ -151,14 +174,17 @@ namespace BossRush.Editor {
                     break;
                 case "Roster":
                     for (int i = 0; i < 10; i++) {
-                        var tile = Panel("Hero " + i, root.transform, -588 + i % 5 * 294, 175 - i / 5 * 270, 274, 242, Card);
-                        labels.Add(Label("Stats", "", tile.transform, 0, 40, 254, 130, 21));
-                        buttons.Add(Button("EQUIP", tile.transform, 0, -40, 242, 38));
-                        buttons.Add(Button("UPGRADE", tile.transform, 0, -88, 242, 38, true));
+                        var tile = Panel("Hero " + i, root.transform, -205 + i % 5 * 210, 175 - i / 5 * 270, 196, 242, Card);
+                        labels.Add(Label("Stats", "", tile.transform, 0, 40, 184, 130, 18));
+                        buttons.Add(Button("EQUIP", tile.transform, 0, -40, 180, 38));
+                        buttons.Add(Button("UPGRADE", tile.transform, 0, -88, 180, 38, true));
                     }
                     labels.Add(Label("Status", "", root.transform, 0, -345, 1450, 65, 22));
                     buttons.Add(Button("PREVIOUS", root.transform, -160, -400, 240, 42));
                     buttons.Add(Button("NEXT", root.transform, 160, -400, 240, 42));
+                    PreviewImage(root.transform, -570, 170, 300, 260);
+                    labels.Add(Label("Selected Details", "", root.transform, -570, -115, 310, 300, 20));
+                    for (int i = 0; i < 10; i++) buttons.Add(Button("VIEW", labels[i].transform.parent, 0, 104, 180, 27));
                     break;
                 case "Recruit":
                     Label("Title", "REINFORCEMENTS", root.transform, 0, 200, 1100, 100, 58);
@@ -169,10 +195,17 @@ namespace BossRush.Editor {
                     break;
                 case "Settings":
                     Label("Title", "SETTINGS", root.transform, 0, 250, 1000, 90, 60);
-                    labels.Add(Label("Info", "", root.transform, 0, 20, 1250, 310, 26));
-                    labels.Add(Label("Audio", "", root.transform, 0, -210, 1000, 50, 24, Gold));
-                    buttons.Add(Button("SAVE LOCALLY", root.transform, -200, -315, 340, 64, true));
-                    buttons.Add(Button("TOGGLE AUDIO", root.transform, 200, -315, 340, 64));
+                    labels.Add(Label("Info", "", root.transform, 0, 70, 1420, 220, 23));
+                    labels.Add(Label("Audio", "", root.transform, 0, -245, 1000, 40, 22, Gold));
+                    buttons.Add(Button("SAVE LOCALLY", root.transform, -200, -310, 340, 56, true));
+                    buttons.Add(Button("TOGGLE AUDIO", root.transform, 200, -310, 340, 56));
+                    buttons.Add(Button("GOOGLE LOGIN", root.transform, -525, -100, 310, 56, true));
+                    buttons.Add(Button("LOGOUT", root.transform, -175, -100, 310, 56));
+                    buttons.Add(Button("SAVE CLOUD", root.transform, 175, -100, 310, 56));
+                    buttons.Add(Button("LOAD CLOUD", root.transform, 525, -100, 310, 56));
+                    buttons.Add(Button("CONFIRM LOAD", root.transform, -200, -175, 340, 50, true));
+                    buttons.Add(Button("CANCEL LOAD", root.transform, 200, -175, 340, 50));
+                    buttons.Add(Button("CANCEL LOGIN", root.transform, 0, -175, 340, 50));
                     break;
                 case "Battle":
                     Panel("Header", root.transform, 0, 385, 1600, 130, Ink);
@@ -181,9 +214,9 @@ namespace BossRush.Editor {
                     labels.Add(Label("Buffs", "", root.transform, 0, 278, 1250, 45, 22));
                     bars.Add(Progress(root.transform, -65, 351, 1220, 13));
                     for (int i = 0; i < 5; i++) {
-                        var tile = Panel("Cooldown " + i, root.transform, -560 + i * 280, -365, 255, 108, Ink);
-                        labels.Add(Label("Hero", "", tile.transform, 0, 16, 235, 48, 23));
-                        bars.Add(Progress(tile.transform, 0, -24, 210, 12));
+                        var tile = Panel("Cooldown " + i, root.transform, 0, 0, 190, 64, Ink);
+                        labels.Add(Label("Hero", "", tile.transform, 0, 10, 180, 32, 19));
+                        bars.Add(Progress(tile.transform, 0, -16, 160, 10));
                     }
                     buttons.Add(Button("LEAVE", root.transform, 680, 350, 150, 38));
                     Label("Hint", "CLICK GOLD CUBES TO COLLECT BUFFS", root.transform, 0, -280, 1200, 45, 21, Gold);
@@ -203,8 +236,7 @@ namespace BossRush.Editor {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var floorMat = Material("Floor", new Color(.13f, .22f, .24f));
             Shape(PrimitiveType.Cylinder, "Arena", new Vector3(0, -.35f, 0), new Vector3(20, .3f, 20), floorMat);
-            var boss = Shape(PrimitiveType.Cube, "Boss", new Vector3(0, 1.2f, 0), new Vector3(2.4f, 2.4f, 2.4f), Material("Boss", new Color(.8f, .35f, .28f)));
-            Shape(PrimitiveType.Cube, "Crown", new Vector3(0, .6f, 0), new Vector3(.4f, .2f, .4f), Material("Gold", Gold), boss.transform);
+            var boss = new GameObject("Boss Anchor"); boss.transform.position = new Vector3(0, 1.2f, 0);
             var spawners = new Transform[5];
             for (int i = 0; i < 5; i++) {
                 float angle = (210 + i * 30) * Mathf.Deg2Rad;
@@ -216,6 +248,7 @@ namespace BossRush.Editor {
             cameraGo.transform.position = new Vector3(0, 15, -13); cameraGo.transform.LookAt(new Vector3(0, 0, -.6f));
             camera.orthographic = true; camera.orthographicSize = 7.8f; camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(.035f, .065f, .08f);
+            camera.cullingMask &= ~(1 << 30);
             var lightGo = new GameObject("Sun", typeof(Light)); var light = lightGo.GetComponent<Light>();
             light.type = LightType.Directional; light.intensity = 1.35f; lightGo.transform.rotation = Quaternion.Euler(45, -35, 0);
             RenderSettings.ambientLight = new Color(.52f, .57f, .62f);
@@ -237,6 +270,7 @@ namespace BossRush.Editor {
             for (int i = 0; i < 5; i++) spawnerProperty.GetArrayElementAtIndex(i).objectReferenceValue = spawners[i];
             battleSo.ApplyModifiedPropertiesWithoutUndo();
             var appSo = new SerializedObject(app); appSo.FindProperty("_battle").objectReferenceValue = battle;
+            appSo.FindProperty("_preview").objectReferenceValue = BuildPreview();
             appSo.FindProperty("_screens").objectReferenceValue = screens; appSo.ApplyModifiedPropertiesWithoutUndo();
             var navigatorPath = Root + "Resources/NavigatorSettings.asset";
             var navigator = AssetDatabase.LoadAssetAtPath<UnityScreenNavigatorSettings>(navigatorPath);
@@ -247,6 +281,28 @@ namespace BossRush.Editor {
             appSo.FindProperty("_navigatorSettings").objectReferenceValue = navigator; appSo.ApplyModifiedPropertiesWithoutUndo();
             string path = Root + "Scenes/Main.unity";
             EditorSceneManager.SaveScene(scene, path); EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(path, true) };
+        }
+        private static GamePreview BuildPreview() {
+            var root = new GameObject("Preview Studio", typeof(GamePreview)); root.transform.position = new Vector3(100, 0, 0);
+            var hero = Shape(PrimitiveType.Capsule, "Selected Hero", new Vector3(0, 1, 0), Vector3.one, Material("Jade", new Color(.28f, .8f, .68f)), root.transform);
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(Root + "Resources/GameDatabase.asset");
+            var serialized = new SerializedObject(root.GetComponent<GamePreview>());
+            serialized.FindProperty("_hero").objectReferenceValue = hero;
+            serialized.FindProperty("_heroRenderer").objectReferenceValue = hero.GetComponent<Renderer>();
+            var bosses = serialized.FindProperty("_bosses"); var ids = serialized.FindProperty("_visualIds"); bosses.arraySize = ids.arraySize = db.visuals.Length;
+            for (int i = 0; i < db.visuals.Length; i++) {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(Resources.Load<GameObject>(db.visuals[i].prefab), root.transform);
+                go.transform.localPosition = new Vector3(0, 1.2f, 0); go.SetActive(false);
+                bosses.GetArrayElementAtIndex(i).objectReferenceValue = go; ids.GetArrayElementAtIndex(i).intValue = db.visuals[i].id;
+            }
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = 30;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var cameraGo = new GameObject("Preview Camera", typeof(Camera)); cameraGo.transform.SetParent(root.transform, false);
+            cameraGo.transform.localPosition = new Vector3(4, 3, -6); cameraGo.transform.LookAt(root.transform.position + Vector3.up);
+            var camera = cameraGo.GetComponent<Camera>(); camera.orthographic = true; camera.orthographicSize = 2.2f; camera.cullingMask = 1 << 30;
+            camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = Card;
+            camera.targetTexture = AssetDatabase.LoadAssetAtPath<RenderTexture>(Root + "Resources/Preview.renderTexture");
+            return root.GetComponent<GamePreview>();
         }
         [MenuItem("Boss Rush/Build Windows Player")]
         public static void BuildWindows() {

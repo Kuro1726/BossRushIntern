@@ -44,7 +44,7 @@ namespace BossRush {
                         });
                         _buttons[i * 2 + 1].onClick.AddListener(() => {
                             var hero = HeroAt(slot); if (hero == null) return;
-                            if (_upgradeTarget == null) _upgradeTarget = hero.uid;
+                            if (_upgradeTarget == null) { _upgradeTarget = hero.uid; app.SelectedHeroId = hero.uid; }
                             else if (hero.uid == _upgradeTarget) _upgradeTarget = null;
                             else if (app.Upgrade(_upgradeTarget, hero.uid)) _upgradeTarget = null;
                             Refresh();
@@ -52,11 +52,23 @@ namespace BossRush {
                     }
                     _buttons[20].onClick.AddListener(() => { _page = Mathf.Max(0, _page - 1); Refresh(); });
                     _buttons[21].onClick.AddListener(() => { _page = Mathf.Min((app.State.heroes.Count - 1) / 10, _page + 1); Refresh(); });
+                    for (int i = 0; i < 10; i++) {
+                        int slot = i;
+                        _buttons[22 + i].onClick.AddListener(() => { var hero = HeroAt(slot); if (hero != null) app.SelectedHeroId = hero.uid; Refresh(); });
+                    }
                     break;
                 case "Recruit": _buttons[0].onClick.AddListener(() => { app.Recruit(); Refresh(); }); break;
                 case "Settings":
                     _buttons[0].onClick.AddListener(() => { app.Persist(); Refresh(); });
                     _buttons[1].onClick.AddListener(() => { AudioListener.volume = AudioListener.volume > 0 ? 0 : 1; Refresh(); });
+                    _buttons[2].onClick.AddListener(() => { app.Cloud.Login().Forget(); });
+                    _buttons[3].onClick.AddListener(() => { app.Logout(); Refresh(); });
+                    _buttons[4].onClick.AddListener(() => { SaveCloud().Forget(); });
+                    _buttons[5].onClick.AddListener(() => { LoadCloud().Forget(); });
+                    _buttons[6].onClick.AddListener(() => { app.ApplyCloud(); Refresh(); });
+                    _buttons[7].onClick.AddListener(() => { app.CancelCloud(); Refresh(); });
+                    _buttons[8].onClick.AddListener(app.Cloud.CancelLogin);
+                    app.Cloud.Changed += Refresh;
                     break;
                 case "Battle":
                     _buttons[0].onClick.AddListener(app.Abandon);
@@ -78,8 +90,10 @@ namespace BossRush {
             if (app == null || app.State == null) return;
             switch (_kind) {
                 case "Home":
-                    _labels[0].text = $"STAGE {app.State.stage:00} / 40     •     {app.State.coins} COINS";
-                    _labels[1].text = app.Status;
+                    var boss = app.Database.Boss(app.State.stage);
+                    app.Preview.ShowBoss(boss.visualId);
+                    _labels[0].text = $"STAGE {app.State.stage:00} / {app.Database.Int("stage_count")}     •     {app.State.coins} COINS";
+                    _labels[1].text = $"Boss: {boss.health:0} HP • {boss.attackDamage:0} ATK • {boss.requireDefeatTime:0}s\n{app.Status}";
                     for (int i = 0; i < 5; i++) {
                         var hero = i < app.State.equipped.Count ? app.State.heroes.First(h => h.uid == app.State.equipped[i]) : null;
                         _labels[i + 2].text = hero == null ? "EMPTY SLOT" : $"{app.Database.Hero(hero.heroId).name}\nLEVEL {hero.level}";
@@ -102,15 +116,27 @@ namespace BossRush {
                     _labels[10].text = _upgradeTarget == null ? $"{app.State.equipped.Count}/5 EQUIPPED    •    PAGE {_page + 1}    •    {app.Status}" : "Select USE AS XP on another unequipped hero. It will be consumed.";
                     _buttons[20].interactable = _page > 0;
                     _buttons[21].interactable = (_page + 1) * 10 < app.State.heroes.Count;
+                    var selected = app.State.heroes.FirstOrDefault(h => h.uid == app.SelectedHeroId) ?? app.State.heroes[0];
+                    app.SelectedHeroId = selected.uid;
+                    var stats = app.Database.Hero(selected.heroId); app.Preview.ShowHero(stats);
+                    _labels[11].text = $"{stats.name} • LEVEL {selected.level}\nHP {stats.hpStep * selected.level:0} (+{stats.hpStep}/Lv)\nATK {stats.attackDamageStep * selected.level:0} (+{stats.attackDamageStep}/Lv)\nCRIT {stats.critChance:P0}\nSPAWN {stats.cooldownGenerate:0.##}s\nATTACKS {stats.attackSpeed:0.##}/s\nMOVE {stats.moveSpeed:0.##}/s\nCONTACT {stats.killDamage:0}\nBASE XP {stats.baseExp} • STEP {stats.expStep}\nXP {selected.xp}/{stats.expStep}";
                     break;
                 case "Recruit":
                     _labels[0].text = $"{app.State.coins} COINS  •  COST {(int)app.Database.Balance("recruit").value}";
                     _labels[1].text = app.Status;
-                    _buttons[0].interactable = app.State.coins >= app.Database.Balance("recruit").value && app.State.heroes.Count < 200;
+                    _buttons[0].interactable = app.State.coins >= app.Database.Balance("recruit").value && app.State.heroes.Count < app.Database.Int("inventory_limit");
                     break;
                 case "Settings":
-                    _labels[0].text = "LOCAL SAVE\nProgress saves automatically after squad changes, upgrades and battles.\n\nFIREBASE / LOGIN\nNot configured. A Firebase project is required for real cloud save and authentication.";
+                    var cloud = app.Cloud;
+                    _labels[0].text = "USER ID: " + (cloud.UserId ?? "Guest (local only)") + "\n" + cloud.Status + "\n" + app.Status
+                        + (app.HasPendingCloud ? "\nCloud save ready. CONFIRM LOAD replaces local progress; CANCEL keeps it." : "\nLocal progress saves automatically. Check LOAD CLOUD before uploading.");
                     _labels[1].text = AudioListener.volume > 0 ? "AUDIO ENABLED" : "AUDIO MUTED";
+                    _buttons[2].interactable = !cloud.Busy && !cloud.SignedIn && cloud.Configured;
+                    _buttons[3].interactable = !cloud.Busy && cloud.SignedIn;
+                    _buttons[4].interactable = _buttons[5].interactable = !cloud.Busy && cloud.SignedIn && !app.HasPendingCloud;
+                    _buttons[6].gameObject.SetActive(app.HasPendingCloud);
+                    _buttons[7].gameObject.SetActive(app.HasPendingCloud);
+                    _buttons[8].gameObject.SetActive(cloud.Busy && !cloud.SignedIn);
                     break;
                 case "Battle":
                     _labels[0].text = "BOSS"; _labels[1].text = "PREPARING";
@@ -131,8 +157,21 @@ namespace BossRush {
             _labels[1].text = $"{Mathf.CeilToInt(value.remaining):00}s   •   {value.alive} UNITS";
             _labels[2].text = value.buff;
             _bars[0].fillAmount = value.hp / value.maxHp;
-            for (int i = 0; i < 5; i++) _bars[i + 1].fillAmount = i < value.cooldowns.Length ? value.cooldowns[i] : 0;
+            for (int i = 0; i < 5; i++) {
+                _bars[i + 1].fillAmount = i < value.cooldowns.Length ? value.cooldowns[i] : 0;
+                var tower = _labels[i + 3].transform.parent as RectTransform;
+                tower.gameObject.SetActive(i < value.cooldowns.Length);
+                if (i >= value.cooldowns.Length) continue;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform,
+                    GameApp.Instance.Battle.TowerScreenPosition(i), null, out var point);
+                tower.anchoredPosition = point;
+            }
         }
-        protected override void OnDestroy() { _snapshot?.Dispose(); base.OnDestroy(); }
+        private async UniTask SaveCloud() { await GameApp.Instance.Cloud.Save(JsonUtility.ToJson(GameApp.Instance.State)); Refresh(); }
+        private async UniTask LoadCloud() { await GameApp.Instance.LoadCloud(); Refresh(); }
+        protected override void OnDestroy() {
+            if (_kind == "Settings" && GameApp.Instance?.Cloud != null) GameApp.Instance.Cloud.Changed -= Refresh;
+            _snapshot?.Dispose(); base.OnDestroy();
+        }
     }
 }

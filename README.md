@@ -21,7 +21,7 @@ Choose up to five heroes in HEROES, enter a timed boss battle, and click gold cu
 
 ## Development
 
-- `Boss Rush/Import CSV Data`: import hero, boss and balance data using CSVReader.
+- `Boss Rush/Import CSV Data`: import hero, boss, visual and balance data using CSVReader.
 - `Boss Rush/Build Project Content`: regenerate authored scene and UI/pool prefabs.
 - `Boss Rush/Build Windows Player`: build into `Artifacts/Windows/BossRushIntern.exe`.
 - `Tools/Start-UnityMcp.ps1`: start project-local Unity MCP and the Editor. Project MCP configuration is in `.codex/config.toml`.
@@ -34,4 +34,6 @@ See [implementation and assumptions](docs/IMPLEMENTATION.md), [tool setup](docs/
 
 Playable offline prototype with primitive 3D visuals, six hero types, 40 boss stages, roster/equipment/upgrades, recruitment, timed battles, buffs, HUD, results and local saves. Balance values are initial development values.
 
-Firebase cloud save and real login/logout are **not configured or implemented yet**. Audio and final visual polish remain pending. This is an offline prototype, not the complete GDD delivery.
+Google Login/logout and Firestore cloud save/load are implemented and verified against the user's Firebase project `bossrushintern`. In SETTINGS, sign in, use LOAD CLOUD to check existing progress, then SAVE CLOUD to upload. Applying downloaded progress requires CONFIRM LOAD and backs up the previous local save.
+
+The machine's Firebase configuration is kept in the ignored `BossRushUnity/Assets/StreamingAssets/firebase-config.json`. A fresh checkout needs that local configuration; see [Firebase setup](docs/FIREBASE.md). Audio and final visual polish remain later work.
