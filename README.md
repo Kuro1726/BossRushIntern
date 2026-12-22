@@ -1,16 +1,13 @@
 # Boss Rush Intern
 
-Unity 3D boss battle game based on the supplied internship GDD and UI wireframe.
+Unity 3D boss battle game, built as an internship exercise from a supplied game brief.
 
-This repository is private. Source documents and continuation notes are included for project development.
+The original brief and wireframe are not included in this repository. Continuation notes are kept for project development.
 
 ![Live Unity gameplay](docs/Preview/Gameplay.png)
 
 ## Project documents
 
-- Original GDD: `docs/References/Intern GDD Mô tả game.docx`
-- UI wireframe: `docs/References/InternUIProject.drawio`
-- Extracted GDD: `docs/GDD.txt`
 - Continuation notes: `docs/SessionState.md`
 
 ## Run
